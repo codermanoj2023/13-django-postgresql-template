@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { redirect } from "react-router-dom";
+import axios from "axios";
+import { redirect, RedirectType } from "next/navigation";
 
 export default function SignInPage() {
     const [form, setForm] = useState({ email: "", password: "", remember: false });
@@ -25,28 +26,24 @@ export default function SignInPage() {
         }
 
         const { email, password, remember } = form;
-        // Simulate a login request
-        const response = await fetch("/api/auth/sign-in", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ email, password, remember }),
+        // Simulate a login request using axios
+        const response = await axios.post('http://127.0.0.1:8000/signin/', {
+            email,
+            password,
         });
         setIsSubmitting(true);
         setStatusMessage(null);
 
-        if (!response.ok) {
-            const errorData = await response.json();
+        if (response.status !== 200) {
             setIsSubmitting(false);
-            setStatusMessage({ tone: "error", text: errorData.message || "Failed to sign in. Please try again." });
+            setStatusMessage({ tone: "error", text: response.data.message || "Failed to sign in. Please try again." });
             return;
         }
-        await new Promise((resolve) => setTimeout(resolve, 900));
+        // await new Promise((resolve) => setTimeout(resolve, 900));
 
         setIsSubmitting(false);
         setStatusMessage({ tone: "success", text: "Welcome back! Redirecting you to the dashboard." });
-        redirect('/dashboard');
+        redirect('/dashboard', RedirectType.replace);
     };
 
     return (

@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import axios from "axios";
 import Link from "next/link";
+import { redirect, RedirectType } from "next/navigation";
 
 const initialState = {
     fullName: "",
@@ -82,22 +84,16 @@ export default function SignUpPage() {
         setIsSubmitting(true);
         setStatusMessage(null);
 
-        // create a post request to the backend API to create a new user account
-        const response = await fetch("/api/auth/sign-up", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                fullName: form.fullName,
-                email: form.email,
-                password: form.password,
-            }),
+        // create a post request to the backend API to create a new user account using axios
+        const response = await axios.post('http://127.0.0.1:8000/signup/', {
+            fullname: form.fullName,
+            email: form.email,
+            password: form.password,
         });
-        if (!response.ok) {
-            const errorData = await response.json();
+
+        if (response.status !== 201) {
             setIsSubmitting(false);
-            setStatusMessage({ tone: "error", text: errorData.message || "Failed to create account. Please try again." });
+            setStatusMessage({ tone: "error", text: response.data.message || "Failed to create account. Please try again." });
             return;
         }
 
@@ -109,6 +105,7 @@ export default function SignUpPage() {
             text: "Account created successfully, please signin.",
         });
         setForm(initialState);
+        redirect('/sign-in', RedirectType.replace);
     };
 
     return (
